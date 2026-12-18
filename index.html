@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar System 3D</title>
+  <meta name="description" content="Interactive animated 3D solar system built with Three.js" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☀️</text></svg>" />
+</head>
+<body>
+  <div id="loader"><div class="spinner"></div><p>Initializing solar system…</p></div>
+  <canvas id="scene"></canvas>
+  <div id="labels"></div>
+
+  <header id="title"><h1>SOLAR SYSTEM</h1><span>Interactive 3D simulation</span></header>
+
+  <aside id="panel">
+    <h2>Controls</h2>
+    <label>Time speed <output id="speedOut">1×</output>
+      <input id="speed" type="range" min="0" max="10" step="0.1" value="1" />
+    </label>
+    <div class="row">
+      <button id="pause">⏸ Pause</button>
+      <button id="reset">⟲ Reset view</button>
+    </div>
+    <h2>Sound</h2>
+    <div class="row"><button id="sound">🔇 Sound off</button></div>
+    <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" /></label>
+    <label class="check"><input id="tOrbits" type="checkbox" checked /> Orbit paths</label>
+    <label class="check"><input id="tLabels" type="checkbox" checked /> Labels</label>
+    <label class="check"><input id="tBloom" type="checkbox" checked /> Glow effect</label>
+    <label class="check"><input id="tRotate" type="checkbox" /> Auto-rotate camera</label>
+    <h2>Jump to</h2>
+    <div id="bodies"></div>
+  </aside>
+
+  <section id="info" class="hidden"></section>
+  <footer id="hint">Drag to orbit · Scroll to zoom · Click a planet to focus</footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

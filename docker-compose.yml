@@ -1,0 +1,14 @@
+# Works with `docker compose up -d` and as a Portainer Stack (Web editor / Repository).
+services:
+  solar-system:
+    image: ghcr.io/cha2017/3d:latest
+    build: .
+    container_name: solar-system-3d
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
