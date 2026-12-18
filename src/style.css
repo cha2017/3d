@@ -1,6 +1,6 @@
 :root { --ac: #6cc4ff; --bg: rgba(8,14,28,.72); color-scheme: dark; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', system-ui, sans-serif; color: #dbe8ff; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: 'Noto Sans Lao', 'Leelawadee UI', 'Segoe UI', system-ui, sans-serif; color: #dbe8ff; }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #labels { position: fixed; inset: 0; pointer-events: none; }
 .label { position: absolute; left: 0; top: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #cfe6ff; text-shadow: 0 0 6px #000; transition: opacity .2s; white-space: nowrap; }
@@ -29,3 +29,8 @@ button:hover { background: rgba(108,196,255,.28); }
 .spinner { width: 38px; height: 38px; border: 2px solid #234; border-top-color: var(--ac); border-radius: 50%; animation: s 1s linear infinite; }
 @keyframes s { to { transform: rotate(360deg); } }
 @media (max-width: 700px) { #panel { width: 170px; top: auto; bottom: 40px; right: 10px; max-height: 40vh; } #info { display: none; } #title h1 { font-size: 15px; } }
+
+/* Lao script: no letter-spacing / forced caps, which break vowel and tone-mark shaping */
+*, *::before, *::after { letter-spacing: 0 !important; text-transform: none !important; }
+#title h1 { font-weight: 300; font-size: 26px; }
+button { font-family: inherit; }

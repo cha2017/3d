@@ -4,9 +4,12 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { PLANETS, SUN_INFO } from './data.js';
+import { PLANETS, SUN_INFO, SUN_LO } from './data.js';
 import { planetTexture, cloudTexture, ringTexture, glowTexture, sunTexture } from './textures.js';
 import { SpaceAudio } from './audio.js';
+import '@fontsource/noto-sans-lao/300.css';
+import '@fontsource/noto-sans-lao/400.css';
+import '@fontsource/noto-sans-lao/600.css';
 import './style.css';
 
 // Real orbital elements (eccentricity, inclination to ecliptic in degrees, starting mean anomaly in degrees)
@@ -60,7 +63,7 @@ const sun = new THREE.Mesh(
   new THREE.SphereGeometry(7, 64, 64),
   new THREE.MeshBasicMaterial({ map: sunTexture(), color: new THREE.Color(2.2, 1.6, 0.9) }),
 );
-sun.userData = { name: 'Sun', info: SUN_INFO, radius: 7 };
+sun.userData = { name: 'Sun', lo: SUN_LO, info: SUN_INFO, radius: 7 };
 scene.add(sun);
 const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
 corona.scale.setScalar(34); scene.add(corona);
@@ -129,8 +132,8 @@ PLANETS.forEach((p, idx) => {
     new THREE.LineBasicMaterial({ color: 0x5b7fb5, transparent: true, opacity: 0.35 }));
   plane.add(line); orbitLines.add(line);
 
-  mesh.userData = { name: p.name, info: p.info, radius: p.radius };
-  const rec = { p, el, a, b, pivot, mesh, moons, line, M0: el.M0 * D2R, label: addLabel(p.name) };
+  mesh.userData = { name: p.name, lo: p.lo, info: p.info, radius: p.radius };
+  const rec = { p, el, a, b, pivot, mesh, moons, line, M0: el.M0 * D2R, label: addLabel(p.lo) };
   planets.push(rec); bodies.push(mesh);
 });
 
@@ -151,11 +154,11 @@ scene.add(belt);
 const $ = (id) => document.getElementById(id);
 let paused = false, simDays = 0, speedSlider = 2, focus = null;
 const daysPerSec = () => speedSlider * speedSlider * 8; // 0 .. 800 days per real second
-const fmtSpeed = () => { const d = daysPerSec(); return d < 1 ? 'paused' : `${d.toFixed(0)} days/s`; };
+const fmtSpeed = () => { const d = daysPerSec(); return d < 1 ? 'ຢຸດຊົ່ວຄາວ' : `${d.toFixed(0)} ມື້/ວິ`; };
 
 $('speed').value = speedSlider; $('speedOut').textContent = fmtSpeed();
 $('speed').oninput = (e) => { speedSlider = +e.target.value; $('speedOut').textContent = fmtSpeed(); };
-$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '▶ Play' : '⏸ Pause'; };
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '▶ ຫຼິ້ນ' : '⏸ ຢຸດ'; };
 $('tOrbits').onchange = (e) => (orbitLines.visible = e.target.checked);
 $('tLabels').onchange = (e) => (labelsEl.style.display = e.target.checked ? '' : 'none');
 $('tBloom').onchange = (e) => (bloom.enabled = e.target.checked);
@@ -165,27 +168,27 @@ $('tRotate').onchange = (e) => (controls.autoRotate = e.target.checked);
 const audio = new SpaceAudio();
 const soundBtn = $('sound'), vol = $('volume');
 soundBtn.onclick = async () => {
-  if (audio.enabled) { audio.stop(); soundBtn.textContent = '🔇 Sound off'; }
-  else { await audio.start(); soundBtn.textContent = '🔊 Sound on'; }
+  if (audio.enabled) { audio.stop(); soundBtn.textContent = '🔇 ປິດສຽງ'; }
+  else { await audio.start(); soundBtn.textContent = '🔊 ເປີດສຽງ'; }
 };
 vol.oninput = (e) => audio.setVolume(+e.target.value);
 // browsers require a user gesture: start music on first interaction
 addEventListener('pointerdown', async function first() {
   removeEventListener('pointerdown', first);
-  if (!audio.enabled && !audio.ctx) { await audio.start(); soundBtn.textContent = '🔊 Sound on'; }
+  if (!audio.enabled && !audio.ctx) { await audio.start(); soundBtn.textContent = '🔊 ເປີດສຽງ'; }
 }, { once: true });
 
 const bodiesEl = $('bodies');
-['Sun', ...PLANETS.map((p) => p.name)].forEach((n) => {
-  const b = document.createElement('button'); b.textContent = n; b.onclick = () => focusOn(bodies.find((x) => x.userData.name === n)); bodiesEl.appendChild(b);
+[['Sun', SUN_LO], ...PLANETS.map((p) => [p.name, p.lo])].forEach(([n, lo]) => {
+  const b = document.createElement('button'); b.textContent = lo; b.onclick = () => focusOn(bodies.find((x) => x.userData.name === n)); bodiesEl.appendChild(b);
 });
 
 function showInfo(b) {
   const i = b.userData.info, el = $('info');
   el.className = '';
-  el.innerHTML = `<h3>${b.userData.name}</h3><p class="fact">${i.fact}</p><dl>
-    <dt>Diameter</dt><dd>${i.diameter}</dd><dt>Day length</dt><dd>${i.day}</dd><dt>Year</dt><dd>${i.year}</dd>
-    <dt>Moons</dt><dd>${i.moons}</dd><dt>Temperature</dt><dd>${i.temp}</dd></dl>`;
+  el.innerHTML = `<h3>${b.userData.lo}</h3><p class="fact">${i.fact}</p><dl>
+    <dt>ເສັ້ນຜ່າສູນກາງ</dt><dd>${i.diameter}</dd><dt>ຄວາມຍາວຂອງມື້</dt><dd>${i.day}</dd><dt>ໄລຍະ 1 ປີ</dt><dd>${i.year}</dd>
+    <dt>ຈຳນວນດວງຈັນ</dt><dd>${i.moons}</dd><dt>ອຸນຫະພູມ</dt><dd>${i.temp}</dd></dl>`;
 }
 
 const camGoal = { active: false };
